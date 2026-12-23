@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the pull request commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build, test and check quality
+        uses: ./.github/actions/verify
+        with:
+          sonar-token: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.SONAR_TOKEN || '' }}
+          sonar-organization: ${{ vars.SONAR_ORGANIZATION }}
+          sonar-project-key: ${{ vars.SONAR_PROJECT_KEY }}
+          revision: ${{ github.event.pull_request.head.sha }}
+
+  notify:
+    needs: checks
+    if: >-
+      always() &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Send the CI result to Telegram
+        run: ./scripts/notify-telegram.sh
+        env:
+          WORKFLOW_RESULT: ${{ needs.checks.result }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
