@@ -96,12 +96,6 @@ java -jar app-all.jar --login alice --password qwerty --action read --resource A
 - В изолированной файловой системе закреплённого базового образа проверены три сценария и их коды `0`, `5` и `1`. Запуск через Docker Engine входит в workflow CD на GitHub.
 - Синтаксис обоих workflow проверен с Actionlint. На имитации внешних команд проверены уведомления об успехе и ошибке, а также остановка релиза после неудачного `docker push`.
 
-## Текст для pull request
-
-**Название** — ЛР №6. CI/CD для Kotlin-приложения контроля доступа
-
-Добавлены CI с JUnit, CLI и SonarCloud, а также CD для проверенного коммита. CD собирает fat JAR и Docker-образ, проверяет коды контейнера и выпускает образ и GitHub Release после всех проверок. Инструкции по настройке GitHub Secrets, Docker Hub и Telegram находятся в этом README.
-
 ## Документация
 
 - [SQL-план, ER-диаграмма, результаты и текст PR](../doc/lab6/sql-plan.md)
