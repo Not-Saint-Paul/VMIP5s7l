@@ -6,7 +6,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 app_jar="$PWD/out/app.jar"
 driver_jar="$PWD/lib/h2-2.4.240.jar"
 if [[ ! -f "$app_jar" || ! -f "$driver_jar" ]]; then
-  printf 'Сначала соберите приложение командой ./scripts/build.sh.\n' >&2
+  printf 'Сначала соберите приложение командой bash ./scripts/build.sh.\n' >&2
   exit 1
 fi
 

@@ -13,7 +13,7 @@ mkdir -p out
 stage="$(mktemp -d out/.build.XXXXXX)"
 trap 'rm -rf -- "$stage"' EXIT
 
-kotlinc src -jvm-target 11 -include-runtime -d "$stage/app.jar"
+kotlinc src/main/kotlin -jvm-target 11 -include-runtime -d "$stage/app.jar"
 printf 'Class-Path: ../%s\n\n' "$h2_jar" > "$stage/classpath.mf"
 jar ufm "$stage/app.jar" "$stage/classpath.mf"
 mv -f -- "$stage/app.jar" out/app.jar

@@ -8,3 +8,8 @@ if [[ ! "$SONAR_ORGANIZATION" =~ ^[A-Za-z0-9_.-]+$ || ! "$SONAR_PROJECT_KEY" =~ 
   printf 'Проверьте ключи организации и проекта SonarCloud.\n' >&2
   exit 1
 fi
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+test -r sonar-project.properties
+test -d out/coverage/classes
+test -s out/coverage/jacoco.xml

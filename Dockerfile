@@ -6,6 +6,6 @@ COPY out/app-all.jar out/app-all.jar
 COPY scripts/init-db.sh scripts/init.sql scripts/
 
 USER 10001:10001
-RUN LAB_DB_INIT_CLASSPATH=out/app-all.jar ./scripts/init-db.sh
+RUN LAB_DB_INIT_CLASSPATH=out/app-all.jar bash ./scripts/init-db.sh
 
 ENTRYPOINT ["java", "-jar", "out/app-all.jar"]

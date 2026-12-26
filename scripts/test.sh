@@ -20,24 +20,26 @@ if [[ ! -f "$junit_jar" ]]; then
   exit 1
 fi
 
-./scripts/build.sh
+bash ./scripts/build.sh
 java_options=()
 if [[ -n "${LAB_JACOCO_AGENT_OPTION:-}" ]]; then
   java_options+=("$LAB_JACOCO_AGENT_OPTION")
 fi
 
-if rg_available="$(command -v rg)"; then
-  search_imports=("$rg_available")
-else
-  search_imports=(grep -rE)
-fi
 check_imports() {
-  local folder="$1"
+  local folder="src/main/kotlin/$1"
   local forbidden="$2"
-  if "${search_imports[@]}" "^import ($forbidden)" "src/lab1/$folder"; then
-    printf 'FAIL: недопустимая зависимость в пакете %s\n' "$folder" >&2
+  local status=0
+  if [[ ! -d "$folder" ]]; then
+    printf 'FAIL: каталог слоя не найден: %s\n' "$folder" >&2
     exit 1
   fi
+  grep -rE --include='*.kt' "^[[:space:]]*import[[:space:]]+($forbidden)" "$folder" || status=$?
+  case "$status" in
+    0) printf 'FAIL: недопустимая зависимость в %s\n' "$folder" >&2; exit 1 ;;
+    1) ;;
+    *) printf 'FAIL: не удалось проверить импорты в %s\n' "$folder" >&2; exit "$status" ;;
+  esac
 }
 check_imports domain 'lab1\.(application|infrastructure|presentation)|java\.|kotlinx\.'
 check_imports application 'lab1\.(infrastructure|presentation)|java\.|kotlinx\.'
@@ -56,7 +58,7 @@ if [[ "$unit_only" == true ]]; then
 fi
 
 export LAB_DB_PATH="$PWD/$stage/access"
-./scripts/init-db.sh
+bash ./scripts/init-db.sh
 
 sql_file="$stage/test-change.sql"
 apply_sql() {
@@ -140,7 +142,7 @@ LAB_DB_PATH="$empty_database" check 10 'база без схемы даёт ош
 
 apply_sql "$LAB_DB_PATH" "UPDATE access_resource SET max_volume = 7 WHERE resource_path = 'A.B.C';"
 check 8 'лимит берётся из файла после изменения SQL' "${alice[@]}" -a read -r A.B.C -v 10
-./scripts/init-db.sh
+bash ./scripts/init-db.sh
 check 8 'повторная инициализация сохраняет изменённый лимит' "${alice[@]}" -a read -r A.B.C -v 10
 
 printf '%s/%s проверок CLI прошло.\n' "$pass" "$total"

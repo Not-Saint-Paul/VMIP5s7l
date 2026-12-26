@@ -19,6 +19,6 @@ if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
   exit 1
 fi
 
-./scripts/fat-jar.sh
+bash ./scripts/fat-jar.sh
 tag="sha-$GITHUB_SHA"
 printf 'tag=%s\nimage=%s:%s\n' "$tag" "$DOCKERHUB_IMAGE" "$tag" >> "$GITHUB_OUTPUT"
